@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR DIKW Workbook</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background-color: #f0f9ff; color: #334155; font-family: 'Segoe UI', sans-serif; }
+        .input-area { transition: all 0.3s ease; }
+        .input-area:focus-within { transform: translateY(-2px); box-shadow: 0 4px 20px rgba(0,0,0,0.05); border-color: #3b82f6; }
+        .step-arrow { position: relative; }
+        .step-arrow::after { 
+            content: '⬇ So What?'; 
+            position: absolute; 
+            left: 50%; 
+            transform: translateX(-50%); 
+            bottom: -25px; 
+            font-size: 12px; 
+            font-weight: bold; 
+            color: #f59e0b; 
+            background: #fff;
+            padding: 2px 8px;
+            border-radius: 10px;
+            border: 1px solid #f59e0b;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const SCENARIOS = [
+            {
+                id: 'recruitment',
+                title: 'Tuyển dụng (Recruitment)',
+                icon: 'fa-user-plus',
+                data: 'Chỉ tuyển được 40% số lượng nhân sự IT Senior theo kế hoạch Q3.',
+                hints: {
+                    info: 'Phân tích kỹ hơn: Thiếu ở vị trí nào (Backend/Frontend)? Nguồn ứng viên từ đâu? Tỷ lệ rớt ở vòng nào (CV, Phỏng vấn, Deal lương)?',
+                    knowledge: 'Tìm nguyên nhân: Tại sao rớt? Do lương thấp hơn thị trường? Do quy trình phỏng vấn quá dài? Hay do thương hiệu tuyển dụng yếu?',
+                    wisdom: 'Giải pháp: Điều chỉnh khung lương? Hay thuê Outsourcing tạm thời? Hay thay đổi JD để giảm yêu cầu không cần thiết?'
+                },
+                modelAnswer: {
+                    info: 'Thiếu hụt tập trung ở vị trí Senior Backend. 80% ứng viên pass phỏng vấn nhưng từ chối offer vào phút chót.',
+                    knowledge: 'Nguyên nhân chính: Khung lương hiện tại thấp hơn 20% so với thị trường cho vị trí Senior Backend (Do các công ty Outsourcing đang trả rất cao).',
+                    wisdom: 'Đề xuất: 1. Xin ngân sách điều chỉnh lương riêng cho Senior Backend. 2. Nếu không được tăng lương, chuyển sang tuyển Mid-level và xây dựng chương trình đào tạo nội bộ (Train to hire).'
+                }
+            },
+            {
+                id: 'retention',
+                title: 'Giữ chân nhân tài (Retention)',
+                icon: 'fa-heart-broken',
+                data: 'Tỷ lệ nghỉ việc (Turnover Rate) tháng này tăng vọt lên 18%.',
+                hints: {
+                    info: 'Ai nghỉ? (Sales, Admin, Tech?). Thâm niên bao lâu (Mới vào hay làm lâu năm)? Lý do ghi trong Exit Interview là gì?',
+                    knowledge: 'Sự thật ngầm hiểu: Có phải do sếp trực tiếp? Do không có lộ trình thăng tiến? Hay do chính sách phúc lợi mới bị cắt giảm?',
+                    wisdom: 'Hành động: Cần làm gì ngay để chặn "máu chảy"? Cần thay đổi chính sách dài hạn gì?'
+                },
+                modelAnswer: {
+                    info: '70% người nghỉ thuộc bộ phận Telesales, đa số là nhân viên mới làm dưới 2 tháng.',
+                    knowledge: 'Nhân viên mới bị áp lực KPI quá cao ngay tháng đầu tiên mà không được đào tạo bài bản (Onboarding sơ sài), dẫn đến nản chí và bỏ cuộc (Burnout).',
+                    wisdom: 'Quyết định: 1. Tạm dừng áp KPI 100% cho tháng thử việc. 2. Xây dựng chương trình Mentorship 1-kèm-1 trong 2 tuần đầu. 3. Tổ chức lại quy trình Onboarding cho Telesales.'
+                }
+            },
+            {
+                id: 'training',
+                title: 'Đào tạo (L&D)',
+                icon: 'fa-chalkboard-teacher',
+                data: 'Tỷ lệ hoàn thành khóa học E-learning bắt buộc chỉ đạt 30%.',
+                hints: {
+                    info: 'Ai chưa học? Khối văn phòng hay khối nhà máy? Họ truy cập vào giờ nào?',
+                    knowledge: 'Tại sao họ không học? Nội dung chán? Hệ thống khó đăng nhập? Hay họ không có thời gian?',
+                    wisdom: 'Làm sao để họ học? Ép buộc (KPI) hay tạo động lực (Game hóa)? Hay thay đổi hình thức học?'
+                },
+                modelAnswer: {
+                    info: 'Nhóm chưa học chủ yếu là công nhân sản xuất (Blue-collar), họ không có laptop cá nhân.',
+                    knowledge: 'Rào cản kỹ thuật: Hệ thống E-learning hiện tại không thân thiện trên Mobile, trong khi công nhân chỉ dùng điện thoại cá nhân.',
+                    wisdom: 'Thay đổi phương pháp: 1. Chuyển nội dung sang định dạng Video ngắn (TikTok style) gửi qua Zalo OA. 2. Bố trí các ki-ốt máy tính bảng tại nhà ăn để học nhanh 5-10 phút.'
+                }
+            },
+            {
+                id: 'custom',
+                title: 'Tự nhập tình huống của bạn',
+                icon: 'fa-edit',
+                data: '',
+                isCustom: true,
+                hints: {
+                    info: 'Hãy phân tách dữ liệu: Who, When, Where, What specific?',
+                    knowledge: 'Đặt câu hỏi Tại sao (Why) liên tục để tìm nguyên nhân gốc rễ.',
+                    wisdom: 'Đưa ra quyết định hoặc hành động cụ thể để giải quyết vấn đề.'
+                },
+                modelAnswer: {
+                    info: 'Chưa có dữ liệu mẫu.',
+                    knowledge: 'Chưa có dữ liệu mẫu.',
+                    wisdom: 'Chưa có dữ liệu mẫu.'
+                }
+            }
+        ];
+
+        const Workbook = () => {
+            const [activeScenarioId, setActiveScenarioId] = useState('recruitment');
+            const [inputs, setInputs] = useState({ data: '', info: '', knowledge: '', wisdom: '' });
+            const [showModelAnswer, setShowModelAnswer] = useState(false);
+
+            const activeScenario = SCENARIOS.find(s => s.id === activeScenarioId);
+
+            useEffect(() => {
+                // Reset inputs when changing scenario, populate Data if not custom
+                setInputs({
+                    data: activeScenario.isCustom ? '' : activeScenario.data,
+                    info: '',
+                    knowledge: '',
+                    wisdom: ''
+                });
+                setShowModelAnswer(false);
+            }, [activeScenarioId]);
+
+            const handleInputChange = (field, value) => {
+                setInputs(prev => ({ ...prev, [field]: value }));
+            };
+
+            const copyToClipboard = () => {
+                const text = `
+BÁO CÁO PHÂN TÍCH DIKW
+----------------------
+1. DATA (Dữ liệu): ${inputs.data}
+2. INFO (Bối cảnh): ${inputs.info}
+3. KNOWLEDGE (Nguyên nhân): ${inputs.knowledge}
+4. WISDOM (Giải pháp): ${inputs.wisdom}
+                `;
+                navigator.clipboard.writeText(text);
+                alert("Đã sao chép nội dung vào bộ nhớ tạm!");
+            };
+
+            return (
+                <div className="min-h-screen flex flex-col md:flex-row max-w-7xl mx-auto p-4 gap-6">
+                    
+                    {/* SIDEBAR: Scenario Selection */}
+                    <div className="w-full md:w-1/4 bg-white rounded-xl shadow-sm border border-slate-200 p-4 h-fit">
+                        <h2 className="font-bold text-slate-700 mb-4 px-2">CHỌN TÌNH HUỐNG</h2>
+                        <div className="space-y-2">
+                            {SCENARIOS.map(s => (
+                                <button
+                                    key={s.id}
+                                    onClick={() => setActiveScenarioId(s.id)}
+                                    className={`w-full text-left p-3 rounded-lg flex items-center gap-3 transition-all
+                                        ${activeScenarioId === s.id 
+                                            ? 'bg-blue-50 text-blue-700 border border-blue-200 font-semibold shadow-sm' 
+                                            : 'text-slate-500 hover:bg-slate-50 border border-transparent'
+                                        }
+                                    `}
+                                >
+                                    <div className={`w-8 h-8 rounded-full flex items-center justify-center ${activeScenarioId === s.id ? 'bg-blue-200' : 'bg-slate-100'}`}>
+                                        <i className={`fas ${s.icon}`}></i>
+                                    </div>
+                                    <span className="text-sm">{s.title}</span>
+                                </button>
+                            ))}
+                        </div>
+                        
+                        <div className="mt-8 p-4 bg-yellow-50 rounded-lg border border-yellow-100 text-xs text-yellow-800">
+                            <h4 className="font-bold mb-1"><i className="fas fa-lightbulb"></i> Mẹo tư duy:</h4>
+                            <p>Đừng nhảy từ Data sang Wisdom ngay lập tức (Ví dụ: Thấy người nghỉ việc -> Tăng lương ngay). Hãy đi từng bước chậm rãi.</p>
+                        </div>
+                    </div>
+
+                    {/* MAIN WORKBOOK AREA */}
+                    <div className="flex-1 space-y-8 pb-20">
+                        
+                        {/* HEADER */}
+                        <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                            <h1 className="text-2xl font-bold text-slate-800 mb-2">
+                                <span className="text-blue-600 mr-2">Workbook:</span> 
+                                {activeScenario.title}
+                            </h1>
+                            <p className="text-slate-500 text-sm">Điền vào các ô bên dưới theo luồng tư duy. Sử dụng câu hỏi "So What?" để chuyển cấp.</p>
+                        </div>
+
+                        {/* STEP 1: DATA */}
+                        <div className="step-arrow">
+                            <div className="bg-slate-100 p-6 rounded-xl border border-slate-300 relative group">
+                                <div className="absolute -left-3 top-6 w-8 h-8 bg-slate-600 text-white rounded-full flex items-center justify-center font-bold shadow-lg">D</div>
+                                <h3 className="font-bold text-slate-700 mb-2 ml-4">DATA (Dữ liệu thô)</h3>
+                                {activeScenario.isCustom ? (
+                                    <textarea
+                                        className="w-full p-3 border border-slate-300 rounded-lg focus:outline-none focus:border-blue-500"
+                                        placeholder="Nhập dữ liệu thô của bạn (Ví dụ: Chi phí tuyển dụng tăng 30%)..."
+                                        value={inputs.data}
+                                        onChange={(e) => handleInputChange('data', e.target.value)}
+                                        rows={2}
+                                    ></textarea>
+                                ) : (
+                                    <div className="text-lg font-medium text-slate-800 bg-white p-4 rounded-lg border border-slate-200 ml-4 shadow-inner">
+                                        "{activeScenario.data}"
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+
+                        {/* STEP 2: INFORMATION */}
+                        <div className="step-arrow">
+                            <div className="bg-blue-50 p-6 rounded-xl border border-blue-200 relative input-area">
+                                <div className="absolute -left-3 top-6 w-8 h-8 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold shadow-lg">I</div>
+                                <div className="ml-4">
+                                    <h3 className="font-bold text-blue-800 mb-1">INFORMATION (Thông tin có bối cảnh)</h3>
+                                    <p className="text-xs text-blue-600 mb-3 italic">Gợi ý: {activeScenario.hints.info}</p>
+                                    <textarea 
+                                        className="w-full p-4 border border-blue-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300 bg-white text-slate-700"
+                                        placeholder="Ai? Ở đâu? Khi nào? So sánh với cái gì?..."
+                                        rows={3}
+                                        value={inputs.info}
+                                        onChange={(e) => handleInputChange('info', e.target.value)}
+                                    ></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* STEP 3: KNOWLEDGE */}
+                        <div className="step-arrow">
+                            <div className="bg-indigo-50 p-6 rounded-xl border border-indigo-200 relative input-area">
+                                <div className="absolute -left-3 top-6 w-8 h-8 bg-indigo-600 text-white rounded-full flex items-center justify-center font-bold shadow-lg">K</div>
+                                <div className="ml-4">
+                                    <h3 className="font-bold text-indigo-800 mb-1">KNOWLEDGE (Hiểu biết sâu sắc/Nguyên nhân)</h3>
+                                    <p className="text-xs text-indigo-600 mb-3 italic">Gợi ý: {activeScenario.hints.knowledge}</p>
+                                    <textarea 
+                                        className="w-full p-4 border border-indigo-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-300 bg-white text-slate-700"
+                                        placeholder="Tại sao điều này xảy ra? Mối liên hệ nhân quả là gì? Insight là gì?..."
+                                        rows={3}
+                                        value={inputs.knowledge}
+                                        onChange={(e) => handleInputChange('knowledge', e.target.value)}
+                                    ></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* STEP 4: WISDOM */}
+                        <div>
+                            <div className="bg-yellow-50 p-6 rounded-xl border border-yellow-300 relative input-area shadow-lg shadow-yellow-100">
+                                <div className="absolute -left-3 top-6 w-8 h-8 bg-yellow-600 text-white rounded-full flex items-center justify-center font-bold shadow-lg">W</div>
+                                <div className="ml-4">
+                                    <h3 className="font-bold text-yellow-800 mb-1">WISDOM (Trí tuệ ra quyết định)</h3>
+                                    <p className="text-xs text-yellow-700 mb-3 italic">Gợi ý: {activeScenario.hints.wisdom}</p>
+                                    <textarea 
+                                        className="w-full p-4 border border-yellow-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-400 bg-white text-slate-800 font-medium"
+                                        placeholder="Chúng ta sẽ làm gì? Quyết định cụ thể là gì?..."
+                                        rows={3}
+                                        value={inputs.wisdom}
+                                        onChange={(e) => handleInputChange('wisdom', e.target.value)}
+                                    ></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* ACTIONS FOOTER */}
+                        <div className="flex flex-col md:flex-row items-center justify-between gap-4 mt-8 pt-6 border-t border-slate-200">
+                            
+                            <button 
+                                onClick={() => setShowModelAnswer(!showModelAnswer)}
+                                className="flex items-center gap-2 px-6 py-3 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg font-bold transition-colors"
+                            >
+                                {showModelAnswer ? <i className="fas fa-eye-slash"></i> : <i className="fas fa-eye"></i>}
+                                {showModelAnswer ? 'Ẩn gợi ý tham khảo' : 'Xem đáp án mẫu'}
+                            </button>
+
+                            <button 
+                                onClick={copyToClipboard}
+                                className="flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-lg font-bold shadow-lg shadow-blue-200 transition-colors"
+                            >
+                                <i className="fas fa-copy"></i> Sao chép nội dung
+                            </button>
+                        </div>
+
+                        {/* MODEL ANSWER AREA */}
+                        {showModelAnswer && !activeScenario.isCustom && (
+                            <div className="mt-8 bg-green-50 rounded-xl p-6 border border-green-200 animate-fade-in">
+                                <h3 className="text-green-800 font-bold mb-4 flex items-center gap-2">
+                                    <i className="fas fa-check-circle"></i> ĐÁP ÁN THAM KHẢO
+                                </h3>
+                                <div className="space-y-4">
+                                    <div className="flex gap-4">
+                                        <div className="w-24 font-bold text-xs text-slate-500 uppercase shrink-0 pt-1">Info</div>
+                                        <div className="text-slate-700 text-sm">{activeScenario.modelAnswer.info}</div>
+                                    </div>
+                                    <div className="flex gap-4">
+                                        <div className="w-24 font-bold text-xs text-slate-500 uppercase shrink-0 pt-1">Knowledge</div>
+                                        <div className="text-slate-700 text-sm">{activeScenario.modelAnswer.knowledge}</div>
+                                    </div>
+                                    <div className="flex gap-4">
+                                        <div className="w-24 font-bold text-xs text-slate-500 uppercase shrink-0 pt-1">Wisdom</div>
+                                        <div className="text-green-700 font-medium text-sm">{activeScenario.modelAnswer.wisdom}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                        {showModelAnswer && activeScenario.isCustom && (
+                            <div className="mt-8 text-center text-slate-400 italic">
+                                Tình huống tự nhập không có đáp án mẫu. Hãy tự tin vào tư duy của bạn!
+                            </div>
+                        )}
+
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<Workbook />);
+    </script>
+</body>
+</html>
